@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadillac F1 Racing — V-Series.R</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'bg-primary': '#f9f9f9',
+            'bg-s1': '#f3f3f4',
+            'bg-s2': '#eeeeee',
+            'ink': '#1a1c1c',
+            'gold': '#775a19',
+          },
+          fontFamily: {
+            grotesk: ['Space Grotesk', 'sans-serif'],
+            manrope: ['Manrope', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18 -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f9f9f9;
+      --s1: #f3f3f4;
+      --s2: #eeeeee;
+      --ink: #1a1c1c;
+      --gold: #775a19;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Manrope', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: #f9f9f9; }
+    ::-webkit-scrollbar-thumb { background: rgba(26,28,28,0.15); }
+
+    /* ── GLASS BUTTON ── */
+    .btn-glass {
+      background: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(238,238,238,0.7) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 2px 24px rgba(0,0,0,0.07), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(0,0,0,0.04);
+      transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      border: none;
+      outline: none;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-size: 10px;
+      color: #1a1c1c;
+    }
+    .btn-glass:hover {
+      background: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(248,248,248,0.95) 100%);
+      box-shadow: 0 8px 36px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,1);
+      transform: translateY(-2px);
+    }
+    .btn-glass-dark {
+      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 2px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+      transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      border: none;
+      outline: none;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-size: 10px;
+      color: rgba(255,255,255,0.9);
+    }
+    .btn-glass-dark:hover {
+      background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.1) 100%);
+      box-shadow: 0 8px 36px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+    }
+
+    /* ── TECH GRID BACKGROUND ── */
+    .tech-grid {
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(26,28,28,0.025) 79px, rgba(26,28,28,0.025) 80px),
+        repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(26,28,28,0.025) 79px, rgba(26,28,28,0.025) 80px);
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.75s cubic-bezier(0.4,0,0.2,1), transform 0.75s cubic-bezier(0.4,0,0.2,1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-32px);
+      transition: opacity 0.75s cubic-bezier(0.4,0,0.2,1), transform 0.75s cubic-bezier(0.4,0,0.2,1);
+    }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+
+    /* ── HERO KEYFRAMES ── */
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(50px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes heroFadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes scrollLine {
+      0%   { transform: scaleY(0); transform-origin: top; }
+      50%  { transform: scaleY(1); transform-origin: top; }
+      51%  { transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+    @keyframes rotateSlow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes hotspotPulse {
+      0%   { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    @keyframes countFlip {
+      0%   { transform: translateY(0); }
+      15%  { transform: translateY(-100%); }
+      16%  { transform: translateY(100%); }
+      30%  { transform: translateY(0); }
+    }
+
+    .animate-hero-1 { animation: heroFadeIn 1s ease 0.1s both; }
+    .animate-hero-2 { animation: heroFadeUp 1s cubic-bezier(0.4,0,0.2,1) 0.3s both; }
+    .animate-hero-3 { animation: heroFadeUp 1s cubic-bezier(0.4,0,0.2,1) 0.55s both; }
+    .animate-hero-4 { animation: heroFadeUp 1s cubic-bezier(0.4,0,0.2,1) 0.75s both; }
+    .animate-hero-5 { animation: heroFadeIn 1.2s ease 1s both; }
+
+    /* ── STAT CARD ── */
+    .stat-card {
+      transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), box-shadow 0.35s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.07);
+      z-index: 2;
+    }
+
+    /* ── PRODUCT CARD ── */
+    .product-card {
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), box-shadow 0.4s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 36px 80px rgba(0,0,0,0.1);
+    }
+
+    /* ── RACE ROW ── */
+    .race-row {
+      transition: padding-left 0.3s ease, background 0.3s ease;
+      border-bottom: 1px solid rgba(255,255,255,0.055);
+      cursor: pointer;
+    }
+    .race-row:hover { padding-left: 12px; background: rgba(255,255,255,0.03); }
+
+    /* ── DRIVER CARD ── */
+    .driver-card { transition: box-shadow 0.4s ease; }
+    .driver-card:hover { box-shadow: 0 32px 80px rgba(0,0,0,0.12); }
+
+    /* ── HOTSPOT ── */
+    .hotspot-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: rgba(119,90,25,0.25);
+      animation: hotspotPulse 2.2s ease-out infinite;
+    }
+
+    /* ── GOLD LINE ── */
+    .gold-line { width: 36px; height: 1px; background: #775a19; }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-family: 'Manrope', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: #775a19;
+    }
+
+    /* ── BIG HEADLINE ── */
+    .section-heading {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 0.92;
+      color: #1a1c1c;
+      letter-spacing: -0.02em;
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* ── PARALLAX ── */
+    .parallax-slow { will-change: transform; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    /* ─────────────────────────────────────────
+       CADILLAC LOGO
+    ───────────────────────────────────────── */
+    const CadillacLogo = ({ light = false }) => (
+      <a href="#" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
+        {/* Crest */}
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" fill={light ? '#fff' : '#1a1c1c'}/>
+          <rect x="3" y="4" width="22" height="20" fill={light ? '#1a1c1c' : '#f9f9f9'}/>
+          <rect x="3" y="4" width="10" height="9" fill="#775a19"/>
+          <rect x="15" y="4" width="10" height="9" fill={light ? '#fff' : '#f9f9f9'}/>
+          <rect x="3" y="14" width="22" height="2" fill="#775a19"/>
+          <rect x="3" y="17" width="10" height="7" fill={light ? '#fff' : '#f9f9f9'}/>
+          <rect x="15" y="17" width="10" height="7" fill="#775a19"/>
+        </svg>
+        <div>
+          <div style={{
+            fontFamily: 'Space Grotesk',
+            fontSize: '13px',
+            fontWeight: 700,
+            letterSpacing: '0.2em',
+            color: light ? '#fff' : '#1a1c1c',
+            lineHeight: 1
+          }}>CADILLAC</div>
+          <div style={{
+            fontFamily: 'Manrope',
+            fontSize: '8px',
+            fontWeight: 500,
+            letterSpacing: '0.35em',
+            color: '#775a19',
+            lineHeight: 1,
+            marginTop: '2px'
+          }}>F1 RACING</div>
+        </div>
+      </a>
+    );
+
+    /* ─────────────────────────────────────────
+       F1 CAR SVG — SIDE VIEW
+    ───────────────────────────────────────── */
+    const F1CarSide = ({ style = {} }) => (
+      <svg viewBox="0 0 1000 300" fill="none" xmlns="http://www.w3.org/2000/svg" style={style}>
+        {/* Shadow */}
+        <ellipse cx="500" cy="272" rx="360" ry="16" fill="rgba(0,0,0,0.055)"/>
+
+        {/* Rear wing upper plate */}
+        <rect x="810" y="28" width="100" height="10" rx="1" fill="#1a1c1c"/>
+        <rect x="810" y="40" width="100" height="7" rx="1" fill="#2a2a2a"/>
+        {/* Rear wing endplates */}
+        <rect x="808" y="28" width="6" height="80" fill="#1a1c1c"/>
+        <rect x="905" y="28" width="6" height="80" fill="#1a1c1c"/>
+
+        {/* Body — main silhouette */}
+        <path d="M140 178 C140 178 180 162 260 148 L460 130 L660 130 L800 142 L860 162 L860 185 L800 192 L660 195 L460 195 L260 195 L160 192 Z" fill="#e2e2e4"/>
+        {/* Body top surface */}
+        <path d="M260 148 L380 108 L580 100 L720 118 L800 142 L660 130 L460 130 Z" fill="#d0d0d2"/>
+
+        {/* Sidepod left */}
+        <path d="M320 132 L520 125 L530 185 L350 190 Z" fill="#c8c8ca"/>
+
+        {/* Engine cover / spine */}
+        <path d="M430 108 L590 100 L610 130 L430 132 Z" fill="#bebec0"/>
+
+        {/* Halo */}
+        <path d="M480 102 C480 102 490 72 500 68 C510 64 540 64 552 68 C562 72 572 100 572 100" stroke="#1a1c1c" strokeWidth="9" fill="none" strokeLinecap="round"/>
+        <path d="M490 100 L572 100" stroke="#1a1c1c" strokeWidth="5"/>
+
+        {/* Cockpit opening */}
+        <path d="M480 102 L500 88 L550 86 L572 102 Z" fill="rgba(80,80,80,0.28)"/>
+
+        {/* Driver helmet hint */}
+        <ellipse cx="520" cy="90" rx="24" ry="18" fill="#1a1c1c"/>
+        <path d="M506 86 C506 86 515 79 528 79 C540 79 534 88 534 88 Z" fill="#775a19" opacity="0.9"/>
+
+        {/* Nose cone */}
+        <path d="M140 178 L260 148 L260 185 L158 192 Z" fill="#c4c4c6"/>
+        <path d="M80 175 L140 178 L140 182 L82 178 Z" fill="#1a1c1c"/>
+
+        {/* Front wing */}
+        <path d="M30 168 L260 150 L260 160 L30 176 Z" fill="#1a1c1c"/>
+        <path d="M30 162 L140 155 L140 160 L30 167 Z" fill="#2a2a2a"/>
+        {/* Front wing endplate */}
+        <rect x="26" y="162" width="8" height="18" fill="#1a1c1c"/>
+
+        {/* Red accent stripe — front */}
+        <path d="M260 148 L480 130 L480 135 L260 153 Z" fill="#8B0000" opacity="0.85"/>
+        {/* Red accent stripe — rear */}
+        <path d="M610 125 L800 142 L800 147 L610 130 Z" fill="#8B0000" opacity="0.85"/>
+
+        {/* Cadillac crest on sidepod */}
+        <rect x="370" y="154" width="32" height="14" fill="#775a19" opacity="0.85"/>
+        <text x="374" y="165" fontFamily="Space Grotesk" fontSize="8" fontWeight="700" fill="white" opacity="0.9">CADILLAC</text>
+
+        {/* IFS sponsor */}
+        <rect x="430" y="154" width="28" height="12" fill="#1a1c1c" opacity="0.6"/>
+        <text x="434" y="164" fontFamily="Manrope" fontSize="7" fontWeight="700" fill="white">IFS</text>
+
+        {/* Number 11 */}
+        <text x="680" y="175" fontFamily="Space Grotesk" fontSize="28" fontWeight="900" fill="#1a1c1c" opacity="0.18">11</text>
+
+        {/* Underfloor / floor edge */}
+        <path d="M260 190 L800 190 L820 210 L840 220 L840 225 L780 220 L720 225 L300 225 L220 220 L200 210 L260 190Z" fill="#b8b8ba"/>
+
+        {/* Rear diffuser */}
+        <path d="M780 195 L860 185 L870 215 L780 220 Z" fill="#a8a8aa"/>
+
+        {/* FRONT TIRE */}
+        <ellipse cx="220" cy="218" rx="46" ry="48" fill="#111"/>
+        <ellipse cx="220" cy="218" rx="32" ry="33" fill="#1c1c1c"/>
+        <ellipse cx="220" cy="218" rx="16" ry="17" fill="#2a2a2a"/>
+        {/* Tire shoulder detail */}
+        <path d="M174 218 A46 48 0 0 1 220 170" stroke="rgba(255,255,255,0.06)" strokeWidth="2" fill="none"/>
+
+        {/* REAR TIRE */}
+        <ellipse cx="760" cy="218" rx="54" ry="56" fill="#111"/>
+        <ellipse cx="760" cy="218" rx="38" ry="39" fill="#1c1c1c"/>
+        <ellipse cx="760" cy="218" rx="19" ry="20" fill="#2a2a2a"/>
+
+        {/* Suspension front */}
+        <line x1="220" y1="195" x2="220" y2="218" stroke="#888" strokeWidth="5"/>
+        <line x1="180" y1="188" x2="220" y2="218" stroke="#999" strokeWidth="3"/>
+        <line x1="260" y1="190" x2="220" y2="218" stroke="#999" strokeWidth="3"/>
+
+        {/* Suspension rear */}
+        <line x1="760" y1="195" x2="760" y2="218" stroke="#888" strokeWidth="6"/>
+        <line x1="700" y1="192" x2="760" y2="218" stroke="#999" strokeWidth="3.5"/>
+        <line x1="820" y1="195" x2="760" y2="218" stroke="#999" strokeWidth="3.5"/>
+
+        {/* Pirelli yellow stripe */}
+        <path d="M174 202 A46 26 0 0 1 266 214" stroke="#e8c800" strokeWidth="3.5" fill="none" opacity="0.5" strokeLinecap="round"/>
+        <path d="M707 198 A54 30 0 0 1 814 218" stroke="#e8c800" strokeWidth="4" fill="none" opacity="0.5" strokeLinecap="round"/>
+      </svg>
+    );
+
+    /* ─────────────────────────────────────────
+       F1 CAR TOP VIEW (for mobile section)
+    ───────────────────────────────────────── */
+    const F1CarTop = ({ style = {} }) => (
+      <svg viewBox="0 0 300 600" fill="none" xmlns="http://www.w3.org/2000/svg" style={style}>
+        {/* Shadow */}
+        <ellipse cx="150" cy="565" rx="100" ry="20" fill="rgba(0,0,0,0.06)"/>
+        {/* Main body */}
+        <path d="M100 100 C80 80 70 60 75 20 L90 10 L150 8 L210 10 L225 20 C230 60 220 80 200 100 L190 450 C190 460 170 470 150 470 C130 470 110 460 110 450 Z" fill="#d5d5d7"/>
+        {/* Body center spine */}
+        <rect x="140" y="8" width="20" height="440" rx="2" fill="#c8c8ca"/>
+        {/* Cockpit */}
+        <ellipse cx="150" cy="180" rx="28" ry="45" fill="#1a1c1c" opacity="0.85"/>
+        <ellipse cx="150" cy="172" rx="20" ry="30" fill="rgba(100,100,100,0.3)"/>
+        {/* Halo */}
+        <path d="M122 160 C115 145 118 128 130 122 C138 118 162 118 170 122 C182 128 185 145 178 160 Z" stroke="#1a1c1c" strokeWidth="7" fill="none"/>
+        {/* Sidepods */}
+        <path d="M200 100 L240 110 L250 250 L210 260 L200 220 Z" fill="#c0c0c2"/>
+        <path d="M100 100 L60 110 L50 250 L90 260 L100 220 Z" fill="#c0c0c2"/>
+        {/* Front wing */}
+        <rect x="50" y="4" width="200" height="12" rx="2" fill="#1a1c1c"/>
+        <rect x="65" y="16" width="170" height="8" rx="1" fill="#2a2a2a"/>
+        {/* Rear wing */}
+        <rect x="55" y="450" width="190" height="14" rx="2" fill="#1a1c1c"/>
+        <rect x="55" y="435" width="190" height="10" rx="2" fill="#2a2a2a"/>
+        {/* Rear wing endplates */}
+        <rect x="52" y="435" width="8" height="30" fill="#1a1c1c"/>
+        <rect x="240" y="435" width="8" height="30" fill="#1a1c1c"/>
+        {/* Red accent stripes */}
+        <rect x="100" y="100" width="100" height="6" rx="0" fill="#8B0000" opacity="0.8"/>
+        <rect x="100" y="390" width="100" height="5" rx="0" fill="#8B0000" opacity="0.8"/>
+        {/* Front tires */}
+        <ellipse cx="75" cy="60" rx="28" ry="48" fill="#111"/>
+        <ellipse cx="75" cy="60" rx="18" ry="32" fill="#1c1c1c"/>
+        <ellipse cx="225" cy="60" rx="28" ry="48" fill="#111"/>
+        <ellipse cx="225" cy="60" rx="18" ry="32" fill="#1c1c1c"/>
+        {/* Rear tires */}
+        <ellipse cx="72" cy="410" rx="34" ry="58" fill="#111"/>
+        <ellipse cx="72" cy="410" rx="22" ry="38" fill="#1c1c1c"/>
+        <ellipse cx="228" cy="410" rx="34" ry="58" fill="#111"/>
+        <ellipse cx="228" cy="410" rx="22" ry="38" fill="#1c1c1c"/>
+        {/* Cadillac text */}
+        <text x="150" y="330" fontFamily="Space Grotesk" fontSize="11" fontWeight="700" fill="#1a1c1c" opacity="0.25" textAnchor="middle" letterSpacing="3">CADILLAC</text>
+        {/* Number */}
+        <text x="150" y="285" fontFamily="Space Grotesk" fontSize="30" fontWeight="900" fill="#1a1c1c" opacity="0.12" textAnchor="middle">11</text>
+      </svg>
+    );
+
+    /* ─────────────────────────────────────────
+       NAVBAR
+    ───────────────────────────────────────── */
+    const Navbar = () => {
+      const [scrolled, setScrolled] = useState(false);
+      const [menuOpen, setMenuOpen] = useState(false);
+
+      useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 60);
+        window.addEventListener('scroll', onScroll);
+        return () => window.removeEventListener('scroll', onScroll);
+      }, []);
+
+      const navLinks = ['Drivers', 'The Car', 'Schedule', 'Heritage'];
+
+      return (
+        <>
+          <nav className="navbar fixed top-0 left-0 right-0 z-50 px-8 py-5 flex items-center justify-between transition-all duration-500"
+            style={{
+              background: scrolled ? 'rgba(249,249,249,0.88)' : 'transparent',
+              boxShadow: scrolled ? '0 1px 0 rgba(26,28,28,0.07)' : 'none'
+            }}>
+            <CadillacLogo />
+
+            {/* Desktop nav links */}
+            <div className="hidden md:flex items-center gap-10">
+              {navLinks.map(link => (
+                <a key={link} href={`#${link.toLowerCase().replace(/\s+/g, '-')}`}
+                  style={{
+                    fontFamily: 'Manrope',
+                    fontSize: '10px',
+                    fontWeight: 600,
+                    letterSpacing: '0.25em',
+                    textTransform: 'uppercase',
+                    color: '#1a1c1c',
+                    textDecoration: 'none',
+                    opacity: 0.55,
+                    transition: 'opacity 0.2s ease'
+                  }}
+                  onMouseEnter={e => e.target.style.opacity = 1}
+                  onMouseLeave={e => e.target.style.opacity = 0.55}>
+                  {link}
+                </a>
+              ))}
+            </div>
+
+            {/* Menu button */}
+            <button onClick={() => setMenuOpen(o => !o)}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '5px', padding: '4px' }}>
+              {[0,1,2].map(i => (
+                <span key={i} style={{
+                  display: 'block',
+                  width: '22px',
+                  height: '1px',
+                  background: '#1a1c1c',
+                  transition: 'all 0.3s ease',
+                  transform: menuOpen
+                    ? i === 0 ? 'rotate(45deg) translateY(4px)' : i === 2 ? 'rotate(-45deg) translateY(-4px)' : 'scaleX(0)'
+                    : 'none',
+                  opacity: menuOpen && i === 1 ? 0 : 1
+                }}/>
+              ))}
+            </button>
+          </nav>
+
+          {/* Full-screen menu overlay */}
+          <div style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 40,
+            background: '#1a1c1c',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            justifyContent: 'center',
+            padding: '80px',
+            transition: 'opacity 0.4s ease, transform 0.4s cubic-bezier(0.4,0,0.2,1)',
+            opacity: menuOpen ? 1 : 0,
+            transform: menuOpen ? 'translateY(0)' : 'translateY(-20px)',
+            pointerEvents: menuOpen ? 'all' : 'none'
+          }}>
+            {['Drivers','The Car','Schedule','Heritage','Fan Store'].map((item, i) => (
+              <a key={item}
+                href={`#${item.toLowerCase().replace(/\s+/g, '-')}`}
+                onClick={() => setMenuOpen(false)}
+                style={{
+                  fontFamily: 'Space Grotesk',
+                  fontSize: 'clamp(32px, 5vw, 64px)',
+                  fontWeight: 800,
+                  textTransform: 'uppercase',
+                  color: i === 0 ? '#fff' : 'rgba(255,255,255,0.3)',
+                  textDecoration: 'none',
+                  lineHeight: 1.1,
+                  letterSpacing: '-0.02em',
+                  transition: 'color 0.2s ease'
+                }}
+                onMouseEnter={e => e.target.style.color = '#fff'}
+                onMouseLeave={e => e.target.style.color = i === 0 ? '#fff' : 'rgba(255,255,255,0.3)'}>
+                {item}
+              </a>
+            ))}
+            <div style={{ marginTop: '48px', display: 'flex', gap: '24px' }}>
+              {['Instagram','X','YouTube'].map(s => (
+                <span key={s} style={{ fontFamily: 'Manrope', fontSize: '10px', fontWeight: 600, letterSpacing: '0.25em', color: '#775a19', textTransform: 'uppercase', cursor: 'pointer' }}>
+                  {s}
+                </span>
+              ))}
+            </div>
+          </div>
+        </>
+      );
+    };
+
+    /* ─────────────────────────────────────────
+       HERO SECTION
+    ───────────────────────────────────────── */
+    const HeroSection = () => {
+      const [scrollY, setScrollY] = useState(0);
+      useEffect(() => {
+        const onScroll = () => setScrollY(window.scrollY);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+      }, []);
+
+      return (
+        <section style={{
+          minHeight: '100vh',
+          background: '#f9f9f9',
+          position: 'relative',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingTop: '80px'
+        }}>
+          {/* Technical circles */}
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+            {[900, 700, 500, 340].map((size, i) => (
+              <div key={size} style={{
+                position: 'absolute',
+                width: size,
+                height: size,
+                borderRadius: '50%',
+                border: `1px solid rgba(26,28,28,${0.025 - i * 0.004})`,
+              }}/>
+            ))}
+            {/* Cross hair */}
+            <div style={{ position: 'absolute', width: '100%', height: '1px', background: 'rgba(26,28,28,0.035)' }}/>
+            <div style={{ position: 'absolute', height: '100%', width: '1px', background: 'rgba(26,28,28,0.035)' }}/>
+          </div>
+
+          {/* Tech grid */}
+          <div className="tech-grid" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}/>
+
+          {/* Top label */}
+          <div className="animate-hero-1" style={{ zIndex: 2, textAlign: 'center' }}>
+            <span className="section-label">2026 Formula One World Championship</span>
+          </div>
+
+          {/* Car — parallax */}
+          <div className="animate-hero-2" style={{
+            width: '100%',
+            maxWidth: '1000px',
+            padding: '0 24px',
+            zIndex: 2,
+            transform: `translateY(${scrollY * 0.12}px)`,
+            marginTop: '16px'
+          }}>
+            <F1CarSide style={{ width: '100%', filter: 'drop-shadow(0 24px 80px rgba(0,0,0,0.1))' }}/>
+          </div>
+
+          {/* Big headline — overlaps car */}
+          <div className="animate-hero-3" style={{
+            textAlign: 'center',
+            zIndex: 3,
+            marginTop: '-16px',
+            transform: `translateY(${scrollY * -0.05}px)`
+          }}>
+            <h1 style={{
+              fontFamily: 'Space Grotesk',
+              fontSize: 'clamp(64px, 13vw, 152px)',
+              fontWeight: 800,
+              color: '#1a1c1c',
+              textTransform: 'uppercase',
+              letterSpacing: '-0.04em',
+              lineHeight: 0.88,
+            }}>
+              V-SERIES
+              <span style={{ color: '#775a19' }}>.</span>R
+            </h1>
+            <p style={{
+              fontFamily: 'Manrope',
+              fontSize: '11px',
+              fontWeight: 500,
+              letterSpacing: '0.35em',
+              textTransform: 'uppercase',
+              color: '#1a1c1c',
+              opacity: 0.35,
+              marginTop: '18px'
+            }}>
+              Precision Engineering for the Pinnacle of Motorsport
+            </p>
+          </div>
+
+          {/* CTAs */}
+          <div className="animate-hero-4" style={{ display: 'flex', gap: '12px', marginTop: '40px', zIndex: 3 }}>
+            <button className="btn-glass" style={{ padding: '14px 36px' }}>
+              Explore the Car
+            </button>
+            <button style={{
+              padding: '14px 24px',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              fontFamily: 'Space Grotesk',
+              fontSize: '10px',
+              fontWeight: 700,
+              letterSpacing: '0.2em',
+              textTransform: 'uppercase',
+              color: '#1a1c1c',
+              opacity: 0.4,
+              transition: 'opacity 0.2s ease'
+            }}
+              onMouseEnter={e => e.currentTarget.style.opacity = 0.9}
+              onMouseLeave={e => e.currentTarget.style.opacity = 0.4}>
+              Race Schedule →
+            </button>
+          </div>
+
+          {/* Scroll indicator */}
+          <div className="animate-hero-5" style={{
+            position: 'absolute',
+            bottom: '32px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '8px'
+          }}>
+            <span style={{ fontFamily: 'Manrope', fontSize: '9px', letterSpacing: '0.3em', opacity: 0.25, textTransform: 'uppercase' }}>Scroll</span>
+            <div style={{ width: '1px', height: '52px', background: 'rgba(26,28,28,0.12)', overflow: 'hidden', position: 'relative' }}>
+              <div style={{
+                position: 'absolute',
+                top: 0,
+                width: '100%',
+                height: '50%',
+                background: 'rgba(26,28,28,0.5)',
+                animation: 'scrollLine 2s ease-in-out infinite'
+              }}/>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    /* ─────────────────────────────────────────
+       CAR SHOWCASE — INTERACTIVE
+    ───────────────────────────────────────── */
+    const CarShowcase = () => {
+      const [active, setActive] = useState(null);
+
+      const hotspots = [
+        {
+          id: 'engine',
+          label: 'V-Series Engine',
+          desc: 'High-revving hybrid powertrain with 1000+ HP. Developed in partnership with a leading F1 power unit manufacturer.',
+          x: '76%', y: '22%',
+          tooltipAlign: 'right'
+        },
+        {
+          id: 'aero',
+          label: 'Front Aero Package',
+          desc: 'Advanced multi-element front wing generates peak downforce and governs airflow management across the entire car.',
+          x: '12%', y: '55%',
+          tooltipAlign: 'left'
+        },
+        {
+          id: 'chassis',
+          label: 'Carbon Fibre Chassis',
+          desc: 'Lightweight monocoque construction. Ultra-strong safety cell meeting 2026 FIA structural requirements.',
+          x: '48%', y: '62%',
+          tooltipAlign: 'center'
+        },
+        {
+          id: 'cockpit',
+          label: 'Cockpit & Halo',
+          desc: 'FIA-mandated halo titanium structure absorbs 125kN impact load. Ergonomically optimised driver environment.',
+          x: '52%', y: '18%',
+          tooltipAlign: 'center'
+        },
+      ];
+
+      return (
+        <section id="the-car" style={{ background: '#f3f3f4', padding: '112px 32px' }}>
+          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+
+            {/* Header */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '80px', flexWrap: 'wrap', gap: '24px' }}>
+              <div className="reveal">
+                <div className="gold-line" style={{ marginBottom: '16px' }}/>
+                <span className="section-label">Technical Analysis</span>
+                <h2 className="section-heading" style={{ fontSize: 'clamp(36px, 5vw, 80px)', marginTop: '10px' }}>
+                  THE<br />MACHINE
+                </h2>
+              </div>
+              <div className="reveal" style={{ maxWidth: '320px' }}>
+                <p style={{ fontFamily: 'Manrope', fontSize: '13px', lineHeight: 1.8, color: '#1a1c1c', opacity: 0.5 }}>
+                  Every component of the V-Series.R is engineered to one singular purpose — extracting the maximum from each of the twenty-four rounds on the 2026 calendar.
+                </p>
+              </div>
+            </div>
+
+            {/* Car with hotspots */}
+            <div className="reveal" style={{ position: 'relative' }}>
+              <F1CarSide style={{
+                width: '100%',
+                filter: 'drop-shadow(0 40px 100px rgba(0,0,0,0.08))'
+              }}/>
+
+              {hotspots.map(spot => (
+                <div key={spot.id}
+                  style={{ position: 'absolute', left: spot.x, top: spot.y, transform: 'translate(-50%,-50%)', zIndex: 10 }}>
+
+                  {/* Pulse ring */}
+                  {active !== spot.id && (
+                    <div className="hotspot-ring"/>
+                  )}
+
+                  {/* Dot */}
+                  <div
+                    style={{
+                      position: 'relative',
+                      width: '18px',
+                      height: '18px',
+                      borderRadius: '50%',
+                      background: active === spot.id ? '#775a19' : 'rgba(255,255,255,0.92)',
+                      border: '2px solid #775a19',
+                      cursor: 'pointer',
+                      transition: 'background 0.25s ease, transform 0.25s ease',
+                      transform: active === spot.id ? 'scale(1.3)' : 'scale(1)',
+                      backdropFilter: 'blur(8px)'
+                    }}
+                    onMouseEnter={() => setActive(spot.id)}
+                    onMouseLeave={() => setActive(null)}
+                  />
+
+                  {/* Tooltip */}
+                  {active === spot.id && (
+                    <div style={{
+                      position: 'absolute',
+                      width: '220px',
+                      padding: '16px 20px',
+                      background: 'rgba(255,255,255,0.95)',
+                      backdropFilter: 'blur(20px)',
+                      boxShadow: '0 12px 48px rgba(0,0,0,0.1)',
+                      top: spot.id === 'aero' || spot.id === 'chassis' ? 'auto' : 'calc(100% + 14px)',
+                      bottom: spot.id === 'aero' || spot.id === 'chassis' ? 'calc(100% + 14px)' : 'auto',
+                      left: spot.tooltipAlign === 'left' ? '0' : spot.tooltipAlign === 'right' ? 'auto' : '50%',
+                      right: spot.tooltipAlign === 'right' ? '0' : 'auto',
+                      transform: spot.tooltipAlign === 'center' ? 'translateX(-50%)' : 'none',
+                      animation: 'heroFadeIn 0.2s ease both'
+                    }}>
+                      {/* Thin gold accent */}
+                      <div style={{ width: '24px', height: '2px', background: '#775a19', marginBottom: '10px' }}/>
+                      <p style={{ fontFamily: 'Space Grotesk', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#1a1c1c' }}>
+                        {spot.label}
+                      </p>
+                      <p style={{ fontFamily: 'Manrope', fontSize: '11px', color: '#1a1c1c', opacity: 0.55, marginTop: '8px', lineHeight: 1.6 }}>
+                        {spot.desc}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <p className="reveal" style={{ textAlign: 'center', marginTop: '32px', fontFamily: 'Manrope', fontSize: '9px', letterSpacing: '0.3em', opacity: 0.25, textTransform: 'uppercase' }}>
+              Hover any point to explore
+            </p>
+
+            {/* Quick spec strip */}
+            <div className="reveal" style={{ marginTop: '72px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1px', background: 'rgba(26,28,28,0.07)' }}>
+              {[
+                { label: 'Power Unit', value: '1.6L V6 Turbo Hybrid' },
+                { label: 'Max RPM', value: '15,000 RPM' },
+                { label: 'Fuel Flow', value: '100 kg/hr' },
+                { label: 'ERS Output', value: '120 kW' },
+              ].map((item, i) => (
+                <div key={i} style={{ padding: '28px 24px', background: '#f3f3f4' }}>
+                  <p style={{ fontFamily: 'Manrope', fontSize: '9px', fontWeight: 600, letterSpacing: '0.3em', color: '#775a19', textTransform: 'uppercase' }}>
+                    {item.label}
+                  </p>
+                  <p style={{ fontFamily: 'Space Grotesk', fontSize: '16px', fontWeight: 700, color: '#1a1c1c', marginTop: '8px' }}>
+                    {item.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    /* ─────────────────────────────────────────
+       TECH SPECS GRID
+    ───────────────────────────────────────── */
+    const TechSpecs = () => {
+      const specs = [
+        { label: 'Power', value: '1000+', unit: 'HP', sub: 'Hybrid Power Unit', icon: '○' },
+        { label: '0–60 mph', value: '1.8', unit: 's', sub: 'Instant Torque', icon: '◎' },
+        { label: 'Energy Store', value: 'ERS', unit: '', sub: 'Regenerative Braking', icon: '◇' },
+        { label: 'Min. Weight', value: '798', unit: 'kg', sub: 'FIA Regulation', icon: '△' },
+        { label: 'Engine Config', value: '1.6L', unit: 'V6', sub: 'Turbo @ 12,500 RPM', icon: '⬡' },
+        { label: 'Gearbox', value: '8-Spd', unit: '', sub: 'Semi-Automatic', icon: '◈' },
+        { label: 'Brakes', value: 'Carbon', unit: '', sub: 'Ceramic Compound', icon: '◉' },
+        { label: 'Downforce', value: '1000+', unit: 'kg', sub: 'At Race Speed', icon: '▽' },
+      ];
+
+      return (
+        <section id="specs" style={{ background: '#f9f9f9', padding: '112px 32px' }}>
+          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+            <div style={{ marginBottom: '72px' }}>
+              <div className="reveal" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '24px' }}>
+                <div>
+                  <div className="gold-line" style={{ marginBottom: '16px' }}/>
+                  <span className="section-label">Technical Specifications</span>
+                  <h2 className="section-heading" style={{ fontSize: 'clamp(36px, 5vw, 80px)', marginTop: '10px' }}>
+                    BY THE<br />NUMBERS
+                  </h2>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px' }}>
+              {specs.map((s, i) => (
+                <div key={i} className="stat-card reveal" style={{
+                  background: i % 3 === 0 ? '#fff' : i % 3 === 1 ? '#f3f3f4' : '#f9f9f9',
+                  padding: '40px 32px',
+                  transitionDelay: `${i * 60}ms`
+                }}>
+                  <span style={{ fontSize: '18px', color: '#775a19', opacity: 0.4 }}>{s.icon}</span>
+                  <p style={{ fontFamily: 'Manrope', fontSize: '9px', fontWeight: 600, letterSpacing: '0.3em', color: '#775a19', textTransform: 'uppercase', marginTop: '20px' }}>
+                    {s.label}
+                  </p>
+                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: '4px', marginTop: '8px' }}>
+                    <span style={{ fontFamily: 'Space Grotesk', fontSize: 'clamp(28px, 3.5vw, 44px)', fontWeight: 800, color: '#1a1c1c', lineHeight: 1 }}>
+                      {s.value}
+                    </span>
+                    {s.unit && (
+                      <span style={{ fontFamily: 'Space Grotesk', fontSize: '16px', fontWeight: 600, color: '#775a19', marginBottom: '4px' }}>
+                        {s.unit}
+                      </span>
+                    )}
+                  </div>
+                  <p style={{ fontFamily: 'Manrope', fontSize: '11px', color: '#1a1c1c', opacity: 0.35, marginTop: '8px' }}>
+                    {s.sub}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    /* ─────────────────────────────────────────
+       DRIVERS SECTION
+    ───────────────────────────────────────── */
+    const DriversSection = () => {
+      const drivers = [
+        {
+          number: '11',
+          first: 'Valtteri',
+          last: 'Bottas',
+          nationality: 'Finland',
+          flag: '🇫🇮',
+          bio: 'A veteran of over 200 Grand Prix starts, Valtteri brings championship-level precision and race craft to anchor the Cadillac program.',
+          stats: [{ label: 'Races', value: '217+' }, { label: 'Wins', value: '10' }, { label: 'Poles', value: '20' }],
+          bg: '#c8c8ca'
+        },
+        {
+          number: '77',
+          first: 'Théo',
+          last: 'Pourchaire',
+          nationality: 'France',
+          flag: '🇫🇷',
+          bio: 'Formula 2 champion and Academy prodigy. Pourchaire arrives with raw speed, sharp racecraft, and an unrelenting hunger to prove himself at F1\'s summit.',
+          stats: [{ label: 'F2 Titles', value: '1' }, { label: 'F2 Wins', value: '12' }, { label: 'Podiums', value: '29' }],
+          bg: '#d4d4d6'
+        },
+      ];
+
+      return (
+        <section id="drivers" style={{ background: '#f3f3f4', padding: '112px 32px' }}>
+          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+            <div className="reveal" style={{ marginBottom: '72px' }}>
+              <div className="gold-line" style={{ marginBottom: '16px' }}/>
+              <span className="section-label">2026 Lineup</span>
+              <h2 className="section-heading" style={{ fontSize: 'clamp(36px, 5vw, 80px)', marginTop: '10px' }}>
+                THE DRIVERS
+              </h2>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '8px' }}>
+              {drivers.map((d, i) => (
+                <div key={i} className="driver-card reveal" style={{ transitionDelay: `${i * 150}ms`, cursor: 'pointer' }}>
+
+                  {/* Portrait area */}
+                  <div style={{
+                    background: d.bg,
+                    height: '440px',
+                    position: 'relative',
+                    overflow: 'hidden'
+                  }}>
+                    {/* Giant background number */}
+                    <span style={{
+                      fontFamily: 'Space Grotesk',
+                      fontSize: '320px',
+                      fontWeight: 900,
+                      color: 'rgba(26,28,28,0.06)',
+                      position: 'absolute',
+                      bottom: '-60px',
+                      right: '-30px',
+                      lineHeight: 1,
+                      userSelect: 'none',
+                      pointerEvents: 'none'
+                    }}>{d.number}</span>
+
+                    {/* Technical grid overlay */}
+                    <div className="tech-grid" style={{ position: 'absolute', inset: 0, opacity: 0.4 }}/>
+
+                    {/* Driver silhouette CSS art */}
+                    <div style={{ position: 'absolute', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '200px' }}>
+                      {/* Suit body */}
+                      <div style={{
+                        width: '110px',
+                        height: '260px',
+                        background: '#1a1c1c',
+                        margin: '0 auto',
+                        borderRadius: '12px 12px 0 0',
+                        position: 'relative'
+                      }}>
+                        {/* Race number on suit */}
+                        <div style={{
+                          position: 'absolute',
+                          top: '20px',
+                          left: '50%',
+                          transform: 'translateX(-50%)',
+                          width: '50px',
+                          height: '24px',
+                          background: '#775a19',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}>
+                          <span style={{ fontFamily: 'Space Grotesk', fontSize: '12px', fontWeight: 800, color: '#fff' }}>{d.number}</span>
+                        </div>
+                        {/* Cadillac chest logo */}
+                        <div style={{
+                          position: 'absolute',
+                          top: '60px',
+                          left: '50%',
+                          transform: 'translateX(-50%)',
+                          width: '60px',
+                          height: '6px',
+                          background: '#775a19',
+                          opacity: 0.7
+                        }}/>
+                        {/* Suit stripes */}
+                        {[100, 130, 160, 190, 220].map(y => (
+                          <div key={y} style={{
+                            position: 'absolute',
+                            top: `${y}px`,
+                            left: 0,
+                            right: 0,
+                            height: '1px',
+                            background: 'rgba(255,255,255,0.06)'
+                          }}/>
+                        ))}
+                      </div>
+                      {/* Helmet */}
+                      <div style={{
+                        width: '76px',
+                        height: '76px',
+                        borderRadius: '50% 50% 38% 38%',
+                        background: '#1a1c1c',
+                        margin: '-8px auto 0',
+                        position: 'relative',
+                        zIndex: 2,
+                        boxShadow: '0 8px 24px rgba(0,0,0,0.25)'
+                      }}>
+                        {/* Visor */}
+                        <div style={{
+                          position: 'absolute',
+                          top: '22px',
+                          left: '50%',
+                          transform: 'translateX(-50%)',
+                          width: '54px',
+                          height: '18px',
+                          borderRadius: '50%',
+                          background: 'rgba(119,90,25,0.85)'
+                        }}/>
+                        {/* Helmet stripe */}
+                        <div style={{
+                          position: 'absolute',
+                          top: '8px',
+                          left: '50%',
+                          transform: 'translateX(-50%)',
+                          width: '6px',
+                          height: '60px',
+                          background: '#775a19',
+                          borderRadius: '2px',
+                          opacity: 0.7
+                        }}/>
+                      </div>
+                    </div>
+
+                    {/* Gradient overlay */}
+                    <div style={{
+                      position: 'absolute',
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      height: '55%',
+                      background: 'linear-gradient(to top, rgba(26,28,28,0.8) 0%, transparent 100%)'
+                    }}/>
+
+                    {/* Driver name */}
+                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '32px' }}>
+                      <span style={{ fontFamily: 'Manrope', fontSize: '9px', fontWeight: 600, letterSpacing: '0.35em', color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase' }}>
+                        {d.flag} {d.nationality}
+                      </span>
+                      <h3 style={{
+                        fontFamily: 'Space Grotesk',
+                        fontSize: '46px',
+                        fontWeight: 800,
+                        color: '#fff',
+                        textTransform: 'uppercase',
+                        lineHeight: 0.88,
+                        marginTop: '4px',
+                        letterSpacing: '-0.02em'
+                      }}>
+                        {d.first}<br />{d.last}
+                      </h3>
+                    </div>
+
+                    {/* Number tag */}
+                    <div style={{
+                      position: 'absolute',
+                      top: '24px',
+                      right: '24px',
+                      width: '48px',
+                      height: '48px',
+                      background: '#775a19',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}>
+                      <span style={{ fontFamily: 'Space Grotesk', fontSize: '22px', fontWeight: 800, color: '#fff' }}>{d.number}</span>
+                    </div>
+                  </div>
+
+                  {/* Lower info */}
+                  <div style={{ background: '#fff', padding: '28px 32px' }}>
+                    <p style={{ fontFamily: 'Manrope', fontSize: '13px', color: '#1a1c1c', opacity: 0.5, lineHeight: 1.75 }}>
+                      {d.bio}
+                    </p>
+
+                    {/* Stats row */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1px', marginTop: '24px', background: 'rgba(26,28,28,0.07)' }}>
+                      {d.stats.map((st, si) => (
+                        <div key={si} style={{ padding: '16px', background: '#fff' }}>
+                          <p style={{ fontFamily: 'Manrope', fontSize: '9px', fontWeight: 600, letterSpacing: '0.2em', color: '#775a19', textTransform: 'uppercase' }}>{st.label}</p>
+                          <p style={{ fontFamily: 'Space Grotesk', fontSize: '24px', fontWeight: 800, color: '#1a1c1c', marginTop: '4px' }}>{st.value}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <button className="btn-glass" style={{ marginTop: '20px', padding: '12px 28px' }}>
+                      Driver Profile
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    /* ─────────────────────────────────────────
+       RACE SCHEDULE + COUNTDOWN
+    ───────────────────────────────────────── */
+    const RaceSchedule = () => {
+      const [cd, setCd] = useState({ d: 0, h: 0, m: 0, s: 0 });
+
+      useEffect(() => {
+        const target = new Date('2026-03-29T14:00:00Z');
+        const tick = () => {
+          const diff = target - Date.now();
+          if (diff > 0) {
+            setCd({
+              d: Math.floor(diff / 864e5),
+              h: Math.floor((diff % 864e5) / 36e5),
+              m: Math.floor((diff % 36e5) / 6e4),
+              s: Math.floor((diff % 6e4) / 1e3)
+            });
+          }
+        };
+        tick();
+        const id = setInterval(tick, 1000);
+        return () => clearInterval(id);
+      }, []);
+
+      const races = [
+        { r: '01', name: 'Australian Grand Prix',    circuit: 'Albert Park — Melbourne',       date: '14–16 MAR', flag: '🇦🇺', status: 'done' },
+        { r: '02', name: 'Chinese Grand Prix',        circuit: 'Shanghai International Circuit', date: '21–23 MAR', flag: '🇨🇳', status: 'done' },
+        { r: '03', name: 'Japanese Grand Prix',       circuit: 'Suzuka Circuit',                 date: '28–30 MAR', flag: '🇯🇵', status: 'next' },
+        { r: '04', name: 'Bahrain Grand Prix',        circuit: 'Bahrain International Circuit',  date: '11–13 APR', flag: '🇧🇭', status: 'upcoming' },
+        { r: '05', name: 'Saudi Arabian Grand Prix',  circuit: 'Jeddah Corniche Circuit',        date: '18–20 APR', flag: '🇸🇦', status: 'upcoming' },
+        { r: '06', name: 'Miami Grand Prix',          circuit: 'Miami International Autodrome',  date: '2–4 MAY',   flag: '🇺🇸', status: 'upcoming' },
+        { r: '07', name: 'Emilia Romagna Grand Prix', circuit: 'Autodromo Enzo e Dino Ferrari',  date: '16–18 MAY', flag: '🇮🇹', status: 'upcoming' },
+        { r: '08', name: 'Monaco Grand Prix',         circuit: 'Circuit de Monaco',              date: '23–25 MAY', flag: '🇲🇨', status: 'upcoming' },
+      ];
+
+      const pad = n => String(n).padStart(2, '0');
+
+      return (
+        <section id="schedule" style={{ background: '#1a1c1c', padding: '112px 32px' }}>
+          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+
+            {/* Header */}
+            <div className="reveal" style={{ marginBottom: '64px' }}>
+              <div style={{ width: '36px', height: '1px', background: '#775a19', marginBottom: '16px' }}/>
+              <span className="section-label" style={{ color: '#775a19' }}>2026 Season</span>
+              <h2 style={{
+                fontFamily: 'Space Grotesk', fontWeight: 800, textTransform: 'uppercase',
+                fontSize: 'clamp(36px, 5vw, 80px)', lineHeight: 0.92, color: '#f9f9f9',
+                letterSpacing: '-0.02em', marginTop: '10px'
+              }}>
+                RACE<br />CALENDAR
+              </h2>
+            </div>
+
+            {/* Next race countdown */}
+            <div className="reveal" style={{
+              background: 'rgba(255,255,255,0.04)',
+              backdropFilter: 'blur(12px)',
+              padding: '40px 48px',
+              marginBottom: '48px',
+              borderLeft: '2px solid #775a19'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#775a19', display: 'block', boxShadow: '0 0 12px #775a19' }}/>
+                <span style={{ fontFamily: 'Manrope', fontSize: '10px', fontWeight: 600, letterSpacing: '0.3em', color: '#775a19', textTransform: 'uppercase' }}>
+                  Next Race — Japanese Grand Prix · Suzuka
+                </span>
+              </div>
+              <div style={{ display: 'flex', gap: 'clamp(20px, 4vw, 56px)', marginTop: '24px', flexWrap: 'wrap' }}>
+                {[['Days', cd.d], ['Hours', cd.h], ['Minutes', cd.m], ['Seconds', cd.s]].map(([label, val]) => (
+                  <div key={label}>
+                    <div style={{
+                      fontFamily: 'Space Grotesk',
+                      fontSize: 'clamp(40px, 7vw, 88px)',
+                      fontWeight: 800,
+                      color: '#f9f9f9',
+                      lineHeight: 1,
+                      letterSpacing: '-0.04em'
+                    }}>
+                      {pad(val)}
+                    </div>
+                    <p style={{ fontFamily: 'Manrope', fontSize: '9px', fontWeight: 500, letterSpacing: '0.3em', color: 'rgba(255,255,255,0.25)', textTransform: 'uppercase', marginTop: '6px' }}>
+                      {label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Race list */}
+            <div className="reveal">
+              {races.map((race, i) => (
+                <div key={i} className="race-row" style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '20px 0' }}>
+                  <span style={{ fontFamily: 'Space Grotesk', fontSize: '11px', fontWeight: 700, color: '#775a19', minWidth: '28px', opacity: race.status === 'done' ? 0.4 : 1 }}>
+                    {race.r}
+                  </span>
+                  <span style={{ fontSize: '18px', opacity: race.status === 'done' ? 0.4 : 1 }}>{race.flag}</span>
+                  <div style={{ flex: 1 }}>
+                    <p style={{
+                      fontFamily: 'Space Grotesk', fontSize: '15px', fontWeight: 700,
+                      color: race.status === 'next' ? '#f9f9f9' : 'rgba(255,255,255,0.38)',
+                      textTransform: 'uppercase', letterSpacing: '0.05em'
+                    }}>
+                      {race.name}
+                    </p>
+                    <p style={{ fontFamily: 'Manrope', fontSize: '11px', color: 'rgba(255,255,255,0.18)', marginTop: '3px' }}>
+                      {race.circuit}
+                    </p>
+                  </div>
+                  <span style={{ fontFamily: 'Manrope', fontSize: '10px', fontWeight: 600, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.25)' }}>
+                    {race.date}
+                  </span>
+                  {race.status === 'next' && (
+                    <span style={{
+                      fontFamily: 'Manrope', fontSize: '8px', fontWeight: 700, letterSpacing: '0.2em',
+                      color: '#775a19', textTransform: 'uppercase', padding: '5px 10px',
+                      background: 'rgba(119,90,25,0.15)', border: '1px solid rgba(119,90,25,0.3)'
+                    }}>
+                      Next
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="reveal" style={{ marginTop: '48px' }}>
+              <button className="btn-glass-dark" style={{ padding: '14px 36px' }}>
+                Full Season Calendar
+              </button>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    /* ─────────────────────────────────────────
+       HERITAGE SECTION
+    ───────────────────────────────────────── */
+    const Heritage = () => {
+      const timeline = [
+        { year: '2024', event: 'FIA Entry Approved', detail: 'Cadillac / Andretti confirmed as Formula One\'s 11th constructor' },
+        { year: '2026', event: 'Championship Debut', detail: 'V-Series.R takes to the grid for the first time' },
+        { year: '2003', event: 'Northstar LMP', detail: 'Cadillac\'s return to top-level endurance racing at Le Mans' },
+        { year: '1950s', event: 'Racing Heritage', detail: 'Cadillac-powered machines competing at the highest levels globally' },
+      ];
+
+      return (
+        <section id="heritage" style={{ background: '#f9f9f9', padding: '112px 32px', overflow: 'hidden' }}>
+          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '80px', alignItems: 'start' }}>
+
+              {/* Left: copy */}
+              <div>
+                <div className="reveal-left">
+                  <div className="gold-line" style={{ marginBottom: '16px' }}/>
+                  <span className="section-label">Racing DNA</span>
+                  <h2 className="section-heading" style={{ fontSize: 'clamp(36px, 4vw, 68px)', marginTop: '10px', marginBottom: '28px' }}>
+                    A CENTURY<br />OF SPEED
+                  </h2>
+                  <p style={{ fontFamily: 'Manrope', fontSize: '14px', color: '#1a1c1c', opacity: 0.5, lineHeight: 1.8 }}>
+                    Cadillac's motorsport lineage runs deep — from early endurance racing triumphs to the Le Mans campaigns of the 2000s. The standard of the world, now entering its most ambitious chapter.
+                  </p>
+                  <p style={{ fontFamily: 'Manrope', fontSize: '14px', color: '#1a1c1c', opacity: 0.5, lineHeight: 1.8, marginTop: '16px' }}>
+                    American engineering audacity. European technical precision. The Cadillac F1 programme is a collision of two worlds — built not to participate, but to compete for victories.
+                  </p>
+                  <button className="btn-glass" style={{ padding: '14px 36px', marginTop: '36px' }}>
+                    Our Story
+                  </button>
+                </div>
+
+                {/* Big decorative text */}
+                <div style={{
+                  fontFamily: 'Space Grotesk',
+                  fontSize: 'clamp(80px, 10vw, 140px)',
+                  fontWeight: 900,
+                  color: 'rgba(26,28,28,0.04)',
+                  lineHeight: 1,
+                  marginTop: '-20px',
+                  letterSpacing: '-0.04em',
+                  userSelect: 'none',
+                  pointerEvents: 'none'
+                }}>
+                  1902
+                </div>
+              </div>
+
+              {/* Right: timeline */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {timeline.map((item, i) => (
+                  <div key={i} className="reveal stat-card" style={{
+                    background: '#fff',
+                    padding: '28px 32px',
+                    display: 'flex',
+                    gap: '24px',
+                    alignItems: 'flex-start',
+                    transitionDelay: `${i * 100}ms`
+                  }}>
+                    <span style={{ fontFamily: 'Space Grotesk', fontSize: '14px', fontWeight: 800, color: '#775a19', minWidth: '48px', paddingTop: '2px' }}>
+                      {item.year}
+                    </span>
+                    <div>
+                      <p style={{ fontFamily: 'Space Grotesk', fontSize: '14px', fontWeight: 700, color: '#1a1c1c', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        {item.event}
+                      </p>
+                      <p style={{ fontFamily: 'Manrope', fontSize: '12px', color: '#1a1c1c', opacity: 0.4, marginTop: '6px', lineHeight: 1.6 }}>
+                        {item.detail}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    /* ─────────────────────────────────────────
+       FAN CLUB / MERCH
+    ───────────────────────────────────────── */
+    const FanStore = () => {
+      const products = [
+        { name: 'Team Polo', category: 'Apparel', price: '$89', color: '#1a1c1c', accent: '#775a19' },
+        { name: 'No. 11 Cap', category: 'Headwear', price: '$49', color: '#2e2e30', accent: '#fff' },
+        { name: 'Team Jacket', category: 'Apparel', price: '$189', color: '#3a3540', accent: '#775a19' },
+        { name: 'Helmet Replica', category: 'Collectible', price: '$399', color: '#c4c4c6', accent: '#1a1c1c' },
+      ];
+
+      return (
+        <section id="fan-store" style={{ background: '#f3f3f4', padding: '112px 32px' }}>
+          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+            <div className="reveal" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '72px', flexWrap: 'wrap', gap: '24px' }}>
+              <div>
+                <div className="gold-line" style={{ marginBottom: '16px' }}/>
+                <span className="section-label">Official Store</span>
+                <h2 className="section-heading" style={{ fontSize: 'clamp(36px, 5vw, 80px)', marginTop: '10px' }}>
+                  WEAR THE<br />TEAM
+                </h2>
+              </div>
+              <button className="btn-glass" style={{ padding: '12px 28px' }}>
+                View All Products
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '8px' }}>
+              {products.map((p, i) => (
+                <div key={i} className="product-card reveal" style={{ cursor: 'pointer', transitionDelay: `${i * 80}ms` }}>
+
+                  {/* Image area */}
+                  <div style={{
+                    background: p.color,
+                    height: '300px',
+                    position: 'relative',
+                    overflow: 'hidden',
+                    boxShadow: '0 20px 60px rgba(0,0,0,0.1)'
+                  }}>
+                    {/* Technical grid */}
+                    <div className="tech-grid" style={{ position: 'absolute', inset: 0, opacity: 0.15 }}/>
+
+                    {/* Abstract product form */}
+                    <div style={{
+                      position: 'absolute',
+                      inset: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}>
+                      <div style={{
+                        width: '100px',
+                        height: '100px',
+                        borderRadius: i % 2 === 0 ? '0' : '50%',
+                        background: 'rgba(255,255,255,0.06)',
+                        border: `1px solid rgba(255,255,255,0.1)`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}>
+                        <div style={{
+                          width: '60px',
+                          height: '60px',
+                          borderRadius: i % 2 === 0 ? '0' : '50%',
+                          background: `rgba(255,255,255,0.05)`,
+                          border: '1px solid rgba(255,255,255,0.08)'
+                        }}/>
+                      </div>
+                    </div>
+
+                    {/* Cadillac watermark */}
+                    <div style={{ position: 'absolute', bottom: '16px', right: '16px' }}>
+                      <span style={{ fontFamily: 'Space Grotesk', fontSize: '9px', fontWeight: 700, color: 'rgba(255,255,255,0.15)', letterSpacing: '0.3em' }}>
+                        CADILLAC
+                      </span>
+                    </div>
+
+                    {/* Gold accent line at bottom */}
+                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '2px', background: '#775a19', opacity: 0.6 }}/>
+
+                    {/* Hover overlay */}
+                    <div style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background: 'rgba(119,90,25,0.0)',
+                      transition: 'background 0.3s ease',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(119,90,25,0.08)'; }}
+                      onMouseLeave={e => { e.currentTarget.style.background = 'rgba(119,90,25,0)'; }}>
+                    </div>
+                  </div>
+
+                  {/* Product info */}
+                  <div style={{ background: '#fff', padding: '20px 24px 24px' }}>
+                    <span style={{ fontFamily: 'Manrope', fontSize: '9px', fontWeight: 600, letterSpacing: '0.3em', color: '#775a19', textTransform: 'uppercase' }}>
+                      {p.category}
+                    </span>
+                    <p style={{ fontFamily: 'Space Grotesk', fontSize: '16px', fontWeight: 700, color: '#1a1c1c', marginTop: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      {p.name}
+                    </p>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '14px' }}>
+                      <span style={{ fontFamily: 'Space Grotesk', fontSize: '20px', fontWeight: 800, color: '#1a1c1c' }}>
+                        {p.price}
+                      </span>
+                      <button className="btn-glass" style={{ padding: '9px 18px', fontSize: '9px' }}>
+                        Add to Bag
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────── */
+    const Footer = () => {
+      const cols = [
+        { title: 'Racing', links: ['Drivers', 'The Car', 'Schedule', 'Results', 'Standings'] },
+        { title: 'Team', links: ['About', 'Heritage', 'Partners', 'Media', 'Careers'] },
+        { title: 'Community', links: ['Fan Store', 'Membership', 'Events', 'Newsletter', 'App'] },
+      ];
+
+      return (
+        <footer style={{ background: '#111315', padding: '80px 32px 40px' }}>
+          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr repeat(3, auto)', gap: '64px', marginBottom: '64px', flexWrap: 'wrap' }}>
+              <div>
+                <CadillacLogo light />
+                <p style={{ fontFamily: 'Manrope', fontSize: '12px', color: 'rgba(255,255,255,0.25)', marginTop: '20px', maxWidth: '220px', lineHeight: 1.8 }}>
+                  The V-Series.R. Cadillac's challenger at the pinnacle of motorsport.
+                </p>
+                <div style={{ display: 'flex', gap: '16px', marginTop: '24px' }}>
+                  {['IG', 'X', 'YT', 'TT'].map(s => (
+                    <div key={s} style={{
+                      width: '36px', height: '36px',
+                      background: 'rgba(255,255,255,0.05)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      cursor: 'pointer',
+                      transition: 'background 0.2s ease'
+                    }}
+                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(119,90,25,0.25)'}
+                      onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}>
+                      <span style={{ fontFamily: 'Space Grotesk', fontSize: '9px', fontWeight: 700, color: 'rgba(255,255,255,0.4)' }}>{s}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {cols.map(col => (
+                <div key={col.title}>
+                  <p style={{ fontFamily: 'Space Grotesk', fontSize: '10px', fontWeight: 700, letterSpacing: '0.25em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', marginBottom: '20px' }}>
+                    {col.title}
+                  </p>
+                  <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {col.links.map(link => (
+                      <li key={link}>
+                        <a href="#" style={{
+                          fontFamily: 'Manrope', fontSize: '13px', color: 'rgba(255,255,255,0.45)',
+                          textDecoration: 'none', transition: 'color 0.2s ease'
+                        }}
+                          onMouseEnter={e => e.target.style.color = '#fff'}
+                          onMouseLeave={e => e.target.style.color = 'rgba(255,255,255,0.45)'}>
+                          {link}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+              <p style={{ fontFamily: 'Manrope', fontSize: '11px', color: 'rgba(255,255,255,0.18)' }}>
+                © 2026 Cadillac Formula One Team. All rights reserved.
+              </p>
+              <div style={{ display: 'flex', gap: '24px' }}>
+                {['Privacy Policy', 'Terms of Use', 'Cookie Settings'].map(item => (
+                  <a key={item} href="#" style={{ fontFamily: 'Manrope', fontSize: '11px', color: 'rgba(255,255,255,0.18)', textDecoration: 'none', transition: 'color 0.2s ease' }}
+                    onMouseEnter={e => e.target.style.color = 'rgba(255,255,255,0.5)'}
+                    onMouseLeave={e => e.target.style.color = 'rgba(255,255,255,0.18)'}>
+                    {item}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </footer>
+      );
+    };
+
+    /* ─────────────────────────────────────────
+       SCROLL REVEAL HOOK
+    ───────────────────────────────────────── */
+    const useScrollReveal = () => {
+      useEffect(() => {
+        const els = document.querySelectorAll('.reveal, .reveal-left');
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              // Respect any custom delay from inline style
+              entry.target.classList.add('visible');
+            }
+          });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        els.forEach(el => obs.observe(el));
+        return () => obs.disconnect();
+      }, []);
+    };
+
+    /* ─────────────────────────────────────────
+       APP
+    ───────────────────────────────────────── */
+    const App = () => {
+      useScrollReveal();
+      return (
+        <div>
+          <Navbar />
+          <HeroSection />
+          <CarShowcase />
+          <TechSpecs />
+          <DriversSection />
+          <RaceSchedule />
+          <Heritage />
+          <FanStore />
+          <Footer />
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
